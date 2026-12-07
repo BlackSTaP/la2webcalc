@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lu4: Gamma — Калькулятор крафта сосок (masterwork.wiki)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-deep: #07090f;
+      --grade-color: #38bdf8;
+      --grade-glow: rgba(56, 189, 248, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse 70% 45% at 15% 0%, rgba(56, 189, 248, 0.11) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 45% at 88% 5%, rgba(245, 158, 11, 0.09) 0%, transparent 65%),
+        linear-gradient(180deg, #07090f 0%, #0d111d 100%);
+      color: #e2e8f0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 3D Beveled Dark-Fantasy Panels */
+    .forge-panel {
+      background: linear-gradient(165deg, rgba(22, 28, 46, 0.94), rgba(11, 14, 24, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 22px 45px -18px rgba(0, 0, 0, 0.85),
+        0 2px 0 rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      border-radius: 18px;
+    }
+
+    .forge-hero {
+      background: linear-gradient(145deg, rgba(24, 32, 54, 0.95), rgba(10, 14, 24, 0.98));
+      border: 1px solid var(--grade-glow);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 18px 36px -14px rgba(0, 0, 0, 0.8),
+        0 0 28px -10px var(--grade-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .forge-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 90% 15%, var(--grade-glow), transparent 55%);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .forge-subcard {
+      background: linear-gradient(165deg, rgba(24, 30, 49, 0.82), rgba(13, 17, 29, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 10px 20px -10px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .forge-subcard:hover {
+      transform: translateY(-2px);
+      border-color: var(--grade-glow);
+      box-shadow:
+        0 14px 26px -10px rgba(0, 0, 0, 0.8),
+        0 0 18px -6px var(--grade-glow);
+    }
+
+    /* Tactile 3D Buttons */
+    .btn-3d {
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.6),
+        0 8px 16px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transform: translateY(0);
+    }
+
+    .btn-3d:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 rgba(0, 0, 0, 0.6),
+        0 12px 20px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-3d:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.6),
+        0 4px 8px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-3d-active {
+      border-color: var(--grade-color) !important;
+      box-shadow:
+        0 2px 0 rgba(0, 0, 0, 0.65),
+        0 0 20px var(--grade-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+      transform: translateY(1px);
+    }
+
+    /* Inputs */
+    .forge-input {
+      background: rgba(7, 9, 16, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72);
+      color: #f8fafc;
+      border-radius: 10px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .forge-input:focus {
+      outline: none;
+      border-color: var(--grade-color);
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.72),
+        0 0 0 3px var(--grade-glow);
+    }
+
+    /* 3D Grade Emblem */
+    .grade-crest {
+      box-shadow:
+        0 8px 20px -6px var(--grade-glow),
+        inset 0 2px 4px rgba(255, 255, 255, 0.25),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 19, 32, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 168, 83, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 168, 83, 0.6);
+    }
+
+    #toast {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3">
+    <div class="forge-panel px-4 py-2.5 flex items-center gap-2.5 border border-amber-400/40 shadow-2xl">
+      <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span id="toast-msg" class="text-xs sm:text-sm font-medium text-amber-100">Готово</span>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Header -->
+    <header class="forge-panel px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-amber-400/25 to-sky-500/20 border border-amber-400/40 shadow-lg shrink-0">
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L4.5 9.5L12 22L19.5 9.5L12 2Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 9.5H19.5M12 2V22" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
+              Кузница Сосок <span class="text-amber-400">Lu4: Gamma</span>
+            </h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+              100% крафт
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">
+            База рецептов:
+            <a href="https://masterwork.wiki/lu4-gamma" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:text-amber-200 underline decoration-amber-400/40 underline-offset-2">
+              masterwork.wiki/lu4-gamma
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-reset-prices" type="button" class="btn-3d px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/95 hover:bg-slate-700 text-slate-200 border border-white/10">
+          Сбросить цены
+        </button>
+        <a id="wiki-recipe-link" href="https://masterwork.wiki/lu4-gamma/item/1804-recipe-soulshot-d-grade" target="_blank" rel="noopener noreferrer" class="btn-3d px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 flex items-center gap-1.5">
+          <span>Рецепт на Wiki</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 7v12h12" />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left Column: Selected Shot Banner + Selectors + Formula -->
+      <section class="lg:col-span-5 space-y-4">
+        <div class="forge-panel p-4 sm:p-5 space-y-4">
+
+          <!-- Sleek 3D-Beveled Selected Recipe Card (replaces the old 3D canvas box) -->
+          <div class="forge-hero p-4 space-y-3">
+            <div class="relative z-10 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="hero-crest" class="grade-crest w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-xl border border-white/25 bg-slate-900/80 text-sky-300">
+                  D
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span id="hud-grade-text" class="text-[11px] font-bold uppercase tracking-wider text-sky-300">D-Grade</span>
+                    <span class="text-slate-600">•</span>
+                    <span id="hud-craft-lvl" class="text-[11px] font-medium text-slate-300 truncate">Create Item Lv. 2 · Artisan 20+</span>
+                  </div>
+                  <h2 id="hud-recipe-title" class="text-base sm:text-lg font-extrabold text-white truncate mt-0.5">
+                    Soulshot (D-Grade)
+                  </h2>
+                </div>
+              </div>
+              <span id="recipe-yield-badge" class="shrink-0 text-xs font-extrabold text-amber-300 bg-amber-500/15 border border-amber-400/35 px-2.5 py-1 rounded-lg">
+                +200 шт.
+              </span>
+            </div>
+
+            <!-- Formula Strip -->
+            <div class="relative z-10 grid grid-cols-3 gap-2 pt-1">
+              <div class="bg-slate-950/75 rounded-xl p-2.5 border border-white/8 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Кристаллы</div>
+                <div id="formula-crystals" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">1 × D</div>
+              </div>
+              <div class="bg-slate-950/75 rounded-xl p-2.5 border border-white/8 text-center">
+                <div id="formula-ore-label" class="text-[10px] uppercase tracking-wider text-slate-400">Soul Ore</div>
+                <div id="formula-ore" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">3 шт.</div>
+              </div>
+              <div class="bg-slate-950/75 rounded-xl p-2.5 border border-white/8 text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Мана (MP)</div>
+                <div id="formula-mp" class="text-xs sm:text-sm font-extrabold text-sky-300 mt-0.5">40 MP</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shot Type Selector -->
+          <div class="space-y-2">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Тип сосок</label>
+            <div id="shot-type-group" class="grid grid-cols-3 gap-2">
+              <button type="button" data-type="soulshot" class="shot-type-btn btn-3d px-2.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/90 border border-white/10 text-slate-200 flex flex-col items-center gap-0.5">
+                <span>Soulshot</span>
+                <span class="text-[10px] font-normal text-slate-400">Физ. урон</span>
+              </button>
+              <button type="button" data-type="spiritshot" class="shot-type-btn btn-3d px-2.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/90 border border-white/10 text-slate-200 flex flex-col items-center gap-0.5">
+                <span>Spiritshot</span>
+                <span class="text-[10px] font-normal text-slate-400">Маг. урон</span>
+              </button>
+              <button type="button" data-type="blessed" class="shot-type-btn btn-3d px-2.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/90 border border-white/10 text-slate-200 flex flex-col items-center gap-0.5">
+                <span>Blessed</span>
+                <span class="text-[10px] font-normal text-slate-400">Топ маг.</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Grade Selector -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Грейд</label>
+              <span class="text-[11px] text-slate-500">NG / Beast не крафтятся на Lu4</span>
+            </div>
+            <div id="grade-group" class="grid grid-cols-5 gap-2">
+              <button type="button" data-grade="D" class="grade-btn btn-3d py-2.5 rounded-xl text-sm font-extrabold bg-slate-800/90 border border-white/10 text-sky-300">D</button>
+              <button type="button" data-grade="C" class="grade-btn btn-3d py-2.5 rounded-xl text-sm font-extrabold bg-slate-800/90 border border-white/10 text-emerald-300">C</button>
+              <button type="button" data-grade="B" class="grade-btn btn-3d py-2.5 rounded-xl text-sm font-extrabold bg-slate-800/90 border border-white/10 text-rose-300">B</button>
+              <button type="button" data-grade="A" class="grade-btn btn-3d py-2.5 rounded-xl text-sm font-extrabold bg-slate-800/90 border border-white/10 text-violet-300">A</button>
+              <button type="button" data-grade="S" class="grade-btn btn-3d py-2.5 rounded-xl text-sm font-extrabold bg-slate-800/90 border border-white/10 text-amber-300">S</button>
+            </div>
+          </div>
+
+          <!-- Practical Quick Economics Strip -->
+          <div class="forge-subcard p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Себестоимость за 1 000 шт.:</span>
+              <strong id="cost-per-1k" class="text-amber-300 font-extrabold">7 000 аден</strong>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Безубыточность (с налогом):</span>
+              <strong id="breakeven-price" class="text-slate-200 font-bold">7,00 аден / шт.</strong>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Прибыль с 1 крафта:</span>
+              <strong id="profit-per-craft" class="text-emerald-300 font-bold">+600 аден</strong>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Right Column: Calculation Modes + KPI + Prices -->
+      <section class="lg:col-span-7 space-y-4">
+
+        <!-- Mode Tabs & Quantity Inputs -->
+        <div class="forge-panel p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-white/10 w-full sm:w-auto">
+              <button id="tab-mode-target" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow">
+                По цели (крафты / соски)
+              </button>
+              <button id="tab-mode-resources" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
+                Из моих ресурсов
+              </button>
+            </div>
+            <button id="btn-add-queue" type="button" class="btn-3d px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 flex items-center justify-center gap-1.5">
+              <span>+ В план крафта</span>
+            </button>
+          </div>
+
+          <!-- Mode 1: Target Crafts / Shots -->
+          <div id="panel-mode-target" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="space-y-1.5">
+              <label for="input-crafts" class="flex items-center justify-between text-xs font-semibold text-slate-300">
+                <span>Количество крафтов</span>
+                <span class="text-[11px] text-slate-400">кликов</span>
+              </label>
+              <input id="input-crafts" type="number" min="1" step="1" value="100" class="forge-input w-full px-3.5 py-2.5 text-sm font-bold" />
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button type="button" data-crafts="10" class="quick-craft px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">×10</button>
+                <button type="button" data-crafts="50" class="quick-craft px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">×50</button>
+                <button type="button" data-crafts="100" class="quick-craft px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">×100</button>
+                <button type="button" data-crafts="500" class="quick-craft px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">×500</button>
+                <button type="button" data-crafts="1000" class="quick-craft px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">×1000</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="input-target-shots" class="flex items-center justify-between text-xs font-semibold text-slate-300">
+                <span>Или нужно сосок (шт.)</span>
+                <span id="target-surplus-hint" class="text-[11px] text-amber-300">ровно</span>
+              </label>
+              <input id="input-target-shots" type="number" min="1" step="100" value="20000" class="forge-input w-full px-3.5 py-2.5 text-sm font-bold" />
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button type="button" data-shots="5000" class="quick-shots px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">5k</button>
+                <button type="button" data-shots="10000" class="quick-shots px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">10k</button>
+                <button type="button" data-shots="50000" class="quick-shots px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">50k</button>
+                <button type="button" data-shots="100000" class="quick-shots px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10">100k</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode 2: From Available Resources -->
+          <div id="panel-mode-resources" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="space-y-1">
+                <label for="avail-crystals" class="text-xs font-semibold text-slate-300">Есть кристаллов</label>
+                <input id="avail-crystals" type="number" min="0" step="1" value="150" class="forge-input w-full px-3 py-2 text-sm font-bold" />
+              </div>
+              <div class="space-y-1">
+                <label for="avail-ore" id="avail-ore-label" class="text-xs font-semibold text-slate-300">Есть Soul Ore</label>
+                <input id="avail-ore" type="number" min="0" step="1" value="1000" class="forge-input w-full px-3 py-2 text-sm font-bold" />
+              </div>
+              <div class="space-y-1">
+                <label for="avail-mp" class="text-xs font-semibold text-slate-300">Доступно MP (0 = без лимита)</label>
+                <input id="avail-mp" type="number" min="0" step="100" value="0" class="forge-input w-full px-3 py-2 text-sm font-bold" />
+              </div>
+            </div>
+            <div id="bottleneck-banner" class="px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-400/25 text-xs text-sky-200 flex flex-wrap items-center justify-between gap-2">
+              <span id="bottleneck-text">Ограничитель: кристаллы</span>
+              <span id="leftover-text" class="text-slate-300">Остаток: —</span>
+            </div>
+          </div>
+
+          <!-- Output Summary KPI Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <div class="forge-subcard p-3">
+              <div class="text-[11px] text-slate-400">Итого сосок</div>
+              <div id="kpi-shots" class="text-base sm:text-lg font-extrabold text-white mt-0.5">20 000</div>
+              <div id="kpi-crafts-sub" class="text-[11px] text-slate-400 mt-0.5">100 крафтов</div>
+            </div>
+            <div class="forge-subcard p-3">
+              <div class="text-[11px] text-slate-400">Себест. 1 соски</div>
+              <div id="kpi-cost-per-shot" class="text-base sm:text-lg font-extrabold text-amber-300 mt-0.5">0 a</div>
+              <div id="kpi-cost-per-craft" class="text-[11px] text-slate-400 mt-0.5">0 / крафт</div>
+            </div>
+            <div class="forge-subcard p-3">
+              <div class="text-[11px] text-slate-400">Затраты всего</div>
+              <div id="kpi-total-cost" class="text-base sm:text-lg font-extrabold text-rose-300 mt-0.5">0 a</div>
+              <div id="kpi-mp-total" class="text-[11px] text-sky-300 mt-0.5">4 000 MP</div>
+            </div>
+            <div class="forge-subcard p-3">
+              <div class="text-[11px] text-slate-400">Чистая прибыль</div>
+              <div id="kpi-profit" class="text-base sm:text-lg font-extrabold text-emerald-300 mt-0.5">0 a</div>
+              <div id="kpi-roi" class="text-[11px] text-slate-400 mt-0.5">ROI: 0%</div>
+            </div>
+          </div>
+
+          <!-- Required Materials Breakdown -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-950/60 border border-white/8 rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <div id="req-crystal-name" class="text-xs font-semibold text-slate-300">Crystal (D-Grade)</div>
+                <div id="req-crystal-cost" class="text-[11px] text-slate-400">0 аден</div>
+              </div>
+              <div id="req-crystal-qty" class="text-sm font-extrabold text-white">100</div>
+            </div>
+            <div class="bg-slate-950/60 border border-white/8 rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <div id="req-ore-name" class="text-xs font-semibold text-slate-300">Soul Ore</div>
+                <div id="req-ore-cost" class="text-[11px] text-slate-400">0 аден</div>
+              </div>
+              <div id="req-ore-qty" class="text-sm font-extrabold text-white">300</div>
+            </div>
+            <div class="bg-slate-950/60 border border-white/8 rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-slate-300">Циклы MP</div>
+                <div id="req-mp-cost" class="text-[11px] text-slate-400">при Max MP</div>
+              </div>
+              <div id="req-mp-cycles" class="text-sm font-extrabold text-sky-300">2.0×</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Market Prices & Crafter Settings -->
+        <div class="forge-panel p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300">Цены рынка и параметры крафтера (Адена)</h2>
+            <div class="flex items-center gap-1 bg-slate-950/80 p-0.5 rounded-lg border border-white/10 text-[11px]">
+              <button id="sell-unit-1" type="button" class="px-2 py-1 rounded-md font-bold bg-amber-500 text-slate-950">За 1 шт.</button>
+              <button id="sell-unit-1k" type="button" class="px-2 py-1 rounded-md font-bold text-slate-300 hover:text-white">За 1 000 шт.</button>
+            </div>
+          </div>
+
+          <!-- Crystal Prices D..S -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div class="space-y-1">
+              <label for="price-cry-D" class="text-[11px] font-semibold text-sky-300">Crystal D</label>
+              <input id="price-cry-D" type="number" min="0" step="10" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="space-y-1">
+              <label for="price-cry-C" class="text-[11px] font-semibold text-emerald-300">Crystal C</label>
+              <input id="price-cry-C" type="number" min="0" step="10" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="space-y-1">
+              <label for="price-cry-B" class="text-[11px] font-semibold text-rose-300">Crystal B</label>
+              <input id="price-cry-B" type="number" min="0" step="50" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="space-y-1">
+              <label for="price-cry-A" class="text-[11px] font-semibold text-violet-300">Crystal A</label>
+              <input id="price-cry-A" type="number" min="0" step="100" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="space-y-1 col-span-2 sm:col-span-1">
+              <label for="price-cry-S" class="text-[11px] font-semibold text-amber-300">Crystal S</label>
+              <input id="price-cry-S" type="number" min="0" step="100" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+          </div>
+
+          <!-- Ore, Sale Price, Tax, Max MP -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div class="space-y-1">
+              <label for="price-soul-ore" class="text-[11px] font-semibold text-slate-300" title="Цена продажи NPC на wiki: 125 аден">Soul Ore</label>
+              <input id="price-soul-ore" type="number" min="0" step="5" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="space-y-1">
+              <label for="price-spirit-ore" class="text-[11px] font-semibold text-slate-300" title="Цена продажи NPC на wiki: 200 аден">Spirit Ore</label>
+              <input id="price-spirit-ore" type="number" min="0" step="5" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="space-y-1">
+              <label for="price-sell-shot" id="label-sell-shot" class="text-[11px] font-semibold text-emerald-300">Продажа 1 соски</label>
+              <input id="price-sell-shot" type="number" min="0" step="0.5" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="space-y-1">
+              <label for="input-tax" class="text-[11px] font-semibold text-slate-300">Налог рынка (%)</label>
+              <input id="input-tax" type="number" min="0" max="50" step="0.5" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="space-y-1 col-span-2 sm:col-span-1">
+              <label for="input-max-mp" class="text-[11px] font-semibold text-sky-300">Max MP гнома</label>
+              <input id="input-max-mp" type="number" min="100" step="100" class="forge-input w-full px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-400 pt-1 border-t border-white/5 flex flex-wrap items-center justify-between gap-2">
+            <span>Справка wiki: продажа Soul Ore NPC = <strong class="text-slate-200">125a</strong>, Spirit Ore = <strong class="text-slate-200">200a</strong></span>
+            <span>Настройки сохраняются автоматически</span>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- Bottom Grid: Craft Queue + Sortable 15-Recipe Matrix -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Craft Queue / Shopping List -->
+      <section class="lg:col-span-4 forge-panel p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-300">План крафта</h2>
+            <div class="flex items-center gap-2">
+              <button id="btn-copy-queue" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-white/10 transition">
+                Копировать
+              </button>
+              <button id="btn-clear-queue" type="button" class="text-xs text-slate-400 hover:text-rose-300 transition">Очистить</button>
+            </div>
+          </div>
+          <div id="queue-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div id="queue-totals" class="forge-subcard p-3.5 space-y-2 text-xs">
+          <div class="font-bold text-white flex items-center justify-between">
+            <span>Суммарно по плану:</span>
+            <span id="queue-total-shots" class="text-amber-300">0 сосок</span>
+          </div>
+          <div id="queue-materials-summary" class="text-slate-300 space-y-1 text-[11px]">
+            Добавьте партии кнопкой «+ В план крафта» для расчёта общего закупа.
+          </div>
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+            <span class="text-slate-400">Затраты / Прибыль:</span>
+            <span id="queue-finance-summary" class="font-bold text-emerald-300">0a / +0a</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- All 15 Recipes Comparison Matrix -->
+      <section class="lg:col-span-8 forge-panel p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-white">Сравнение всех 15 рецептов Lu4: Gamma</h2>
+            <p class="text-xs text-slate-400">Кликните по строке для выбора · клик по заголовку сортирует</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="filter-matrix" class="text-xs text-slate-400">Тип:</label>
+            <select id="filter-matrix" class="forge-input px-2.5 py-1.5 text-xs font-semibold">
+              <option value="all">Все типы (15)</option>
+              <option value="soulshot">Soulshot (5)</option>
+              <option value="spiritshot">Spiritshot (5)</option>
+              <option value="blessed">Blessed Spiritshot (5)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider select-none">
+                <th class="py-2.5 px-2">Рецепт</th>
+                <th data-sort="yield" class="sort-th py-2.5 px-2 text-right cursor-pointer hover:text-white">Выход</th>
+                <th class="py-2.5 px-2 text-right">Ресурсы</th>
+                <th data-sort="mp" class="sort-th py-2.5 px-2 text-right cursor-pointer hover:text-white">MP</th>
+                <th data-sort="costPerShot" class="sort-th py-2.5 px-2 text-right cursor-pointer hover:text-white">Себест./шт</th>
+                <th data-sort="profitPerCraft" class="sort-th py-2.5 px-2 text-right cursor-pointer hover:text-white">Прибыль/крафт</th>
+                <th data-sort="roi" class="sort-th py-2.5 px-2 text-right cursor-pointer hover:text-white">ROI</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body" class="divide-y divide-white/5">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED DATA FROM https://masterwork.wiki/lu4-gamma
+    // =========================================================================
+    const GRADE_META = {
+      D: { name: 'D-Grade', color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.34)', textClass: 'text-sky-300' },
+      C: { name: 'C-Grade', color: '#34d399', glow: 'rgba(52, 211, 153, 0.34)', textClass: 'text-emerald-300' },
+      B: { name: 'B-Grade', color: '#fb7185', glow: 'rgba(251, 113, 133, 0.34)', textClass: 'text-rose-300' },
+      A: { name: 'A-Grade', color: '#a78bfa', glow: 'rgba(167, 139, 250, 0.34)', textClass: 'text-violet-300' },
+      S: { name: 'S-Grade', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.36)', textClass: 'text-amber-300' }
+    };
+
+    const RECIPES = [
+      { id: 'ss_D', type: 'soulshot', typeLabel: 'Soulshot', grade: 'D', name: 'Soulshot (D-Grade)', yield: 200, crystals: 1, oreType: 'soul', oreName: 'Soul Ore', oreQty: 3, mp: 40, craftLvl: 2, charLvl: 'Artisan 20+', url: 'https://masterwork.wiki/lu4-gamma/item/1804-recipe-soulshot-d-grade' },
+      { id: 'ss_C', type: 'soulshot', typeLabel: 'Soulshot', grade: 'C', name: 'Soulshot (C-Grade)', yield: 600, crystals: 1, oreType: 'soul', oreName: 'Soul Ore', oreQty: 15, mp: 70, craftLvl: 4, charLvl: 'Artisan 36+', url: 'https://masterwork.wiki/lu4-gamma/item/1805-recipe-soulshot-c-grade' },
+      { id: 'ss_B', type: 'soulshot', typeLabel: 'Soulshot', grade: 'B', name: 'Soulshot (B-Grade)', yield: 600, crystals: 1, oreType: 'soul', oreName: 'Soul Ore', oreQty: 60, mp: 100, craftLvl: 6, charLvl: 'Warsmith 49+', url: 'https://masterwork.wiki/lu4-gamma/item/1806-recipe-soulshot-b-grade' },
+      { id: 'ss_A', type: 'soulshot', typeLabel: 'Soulshot', grade: 'A', name: 'Soulshot (A-Grade)', yield: 500, crystals: 1, oreType: 'soul', oreName: 'Soul Ore', oreQty: 60, mp: 120, craftLvl: 7, charLvl: 'Warsmith 55+', url: 'https://masterwork.wiki/lu4-gamma/item/1807-recipe-soulshot-a-grade' },
+      { id: 'ss_S', type: 'soulshot', typeLabel: 'Soulshot', grade: 'S', name: 'Soulshot (S-Grade)', yield: 350, crystals: 1, oreType: 'soul', oreName: 'Soul Ore', oreQty: 40, mp: 150, craftLvl: 8, charLvl: 'Warsmith 62+', url: 'https://masterwork.wiki/lu4-gamma/item/1808-recipe-soulshot-s-grade' },
+
+      { id: 'sp_D', type: 'spiritshot', typeLabel: 'Spiritshot', grade: 'D', name: 'Spiritshot (D-Grade)', yield: 140, crystals: 1, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 3, mp: 60, craftLvl: 2, charLvl: 'Artisan 20+', url: 'https://masterwork.wiki/lu4-gamma/item/3032-recipe-spiritshot-d' },
+      { id: 'sp_C', type: 'spiritshot', typeLabel: 'Spiritshot', grade: 'C', name: 'Spiritshot (C-Grade)', yield: 270, crystals: 1, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 10, mp: 120, craftLvl: 4, charLvl: 'Artisan 36+', url: 'https://masterwork.wiki/lu4-gamma/item/3033-recipe-spiritshot-c' },
+      { id: 'sp_B', type: 'spiritshot', typeLabel: 'Spiritshot', grade: 'B', name: 'Spiritshot (B-Grade)', yield: 270, crystals: 1, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 20, mp: 180, craftLvl: 6, charLvl: 'Warsmith 49+', url: 'https://masterwork.wiki/lu4-gamma/item/3034-recipe-spiritshot-b' },
+      { id: 'sp_A', type: 'spiritshot', typeLabel: 'Spiritshot', grade: 'A', name: 'Spiritshot (A-Grade)', yield: 350, crystals: 1, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 30, mp: 240, craftLvl: 7, charLvl: 'Warsmith 55+', url: 'https://masterwork.wiki/lu4-gamma/item/3035-recipe-spiritshot-a' },
+      { id: 'sp_S', type: 'spiritshot', typeLabel: 'Spiritshot', grade: 'S', name: 'Spiritshot (S-Grade)', yield: 200, crystals: 1, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 15, mp: 300, craftLvl: 8, charLvl: 'Warsmith 62+', url: 'https://masterwork.wiki/lu4-gamma/item/3036-recipe-spiritshot-s' },
+
+      { id: 'bs_D', type: 'blessed', typeLabel: 'Blessed Spiritshot', grade: 'D', name: 'Blessed Spiritshot (D-Grade)', yield: 120, crystals: 2, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 8, mp: 60, craftLvl: 2, charLvl: 'Artisan 20+', url: 'https://masterwork.wiki/lu4-gamma/item/3953-recipe-blessed-spiritshot-d' },
+      { id: 'bs_C', type: 'blessed', typeLabel: 'Blessed Spiritshot', grade: 'C', name: 'Blessed Spiritshot (C-Grade)', yield: 240, crystals: 2, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 30, mp: 120, craftLvl: 4, charLvl: 'Artisan 36+', url: 'https://masterwork.wiki/lu4-gamma/item/3954-recipe-blessed-spiritshot-c' },
+      { id: 'bs_B', type: 'blessed', typeLabel: 'Blessed Spiritshot', grade: 'B', name: 'Blessed Spiritshot (B-Grade)', yield: 150, crystals: 2, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 20, mp: 180, craftLvl: 6, charLvl: 'Warsmith 49+', url: 'https://masterwork.wiki/lu4-gamma/item/3955-recipe-blessed-spiritshot-b' },
+      { id: 'bs_A', type: 'blessed', typeLabel: 'Blessed Spiritshot', grade: 'A', name: 'Blessed Spiritshot (A-Grade)', yield: 300, crystals: 2, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 84, mp: 240, craftLvl: 7, charLvl: 'Warsmith 55+', url: 'https://masterwork.wiki/lu4-gamma/item/3956-recipe-blessed-spiritshot-a' },
+      { id: 'bs_S', type: 'blessed', typeLabel: 'Blessed Spiritshot', grade: 'S', name: 'Blessed Spiritshot (S-Grade)', yield: 200, crystals: 2, oreType: 'spirit', oreName: 'Spirit Ore', oreQty: 50, mp: 300, craftLvl: 8, charLvl: 'Warsmith 62+', url: 'https://masterwork.wiki/lu4-gamma/item/3957-recipe-blessed-spiritshot-s' }
+    ];
+
+    const DEFAULT_PRICES = {
+      crystals: { D: 650, C: 2800, B: 9500, A: 18000, S: 35000 },
+      soulOre: 250,
+      spiritOre: 400,
+      sellPrices: {
+        ss_D: 10, ss_C: 14, ss_B: 45, ss_A: 72, ss_S: 165,
+        sp_D: 16, sp_C: 28, sp_B: 72, sp_A: 95, sp_S: 230,
+        bs_D: 42, bs_C: 82, bs_B: 195, bs_A: 245, bs_S: 480
+      },
+      taxPct: 0,
+      maxMp: 2000
+    };
+
+    const STORAGE_KEY = 'lu4_gamma_shot_calc_v1';
+
+    let state = {
+      type: 'soulshot',
+      grade: 'D',
+      mode: 'target', // 'target' | 'resources'
+      sellUnit: 1, // 1 | 1000
+      crafts: 100,
+      targetShots: 20000,
+      availCrystals: 150,
+      availOre: 1000,
+      availMp: 0,
+      filterMatrix: 'all',
+      sortKey: null,
+      sortDir: 'desc',
+      prices: JSON.parse(JSON.stringify(DEFAULT_PRICES)),
+      queue: []
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.prices) {
+          state.prices = {
+            ...DEFAULT_PRICES,
+            ...parsed.prices,
+            crystals: { ...DEFAULT_PRICES.crystals, ...(parsed.prices.crystals || {}) },
+            sellPrices: { ...DEFAULT_PRICES.sellPrices, ...(parsed.prices.sellPrices || {}) }
+          };
+        }
+        if (Array.isArray(parsed.queue)) {
+          state.queue = parsed.queue;
+        }
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          prices: state.prices,
+          queue: state.queue
+        }));
+      } catch (e) {}
+    }
+
+    function getCurrentRecipe() {
+      return RECIPES.find(r => r.type === state.type && r.grade === state.grade) || RECIPES[0];
+    }
+
+    function formatNum(num, decimals = 0) {
+      if (!Number.isFinite(num)) return '0';
+      return num.toLocaleString('ru-RU', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function applyTheme(recipe) {
+      const meta = GRADE_META[recipe.grade];
+      document.documentElement.style.setProperty('--grade-color', meta.color);
+      document.documentElement.style.setProperty('--grade-glow', meta.glow);
+    }
+
+    function computeRecipeEconomics(recipe) {
+      const cryPrice = Number(state.prices.crystals[recipe.grade]) || 0;
+      const orePrice = recipe.oreType === 'soul'
+        ? (Number(state.prices.soulOre) || 0)
+        : (Number(state.prices.spiritOre) || 0);
+      const costPerCraft = (recipe.crystals * cryPrice) + (recipe.oreQty * orePrice);
+      const costPerShot = recipe.yield > 0 ? costPerCraft / recipe.yield : 0;
+      const sellPrice = Number(state.prices.sellPrices[recipe.id]) || 0;
+      const taxFactor = 1 - Math.min(Math.max(Number(state.prices.taxPct) || 0, 0), 50) / 100;
+      const netSellPerShot = sellPrice * taxFactor;
+      const profitPerShot = netSellPerShot - costPerShot;
+      const profitPerCraft = profitPerShot * recipe.yield;
+      const roi = costPerCraft > 0 ? (profitPerCraft / costPerCraft) * 100 : 0;
+      const breakEven = taxFactor > 0 ? costPerShot / taxFactor : 0;
+
+      return {
+        cryPrice,
+        orePrice,
+        costPerCraft,
+        costPerShot,
+        sellPrice,
+        netSellPerShot,
+        profitPerCraft,
+        roi,
+        breakEven
+      };
+    }
+
+    function getActiveBatch() {
+      const recipe = getCurrentRecipe();
+      let crafts = 0;
+      let bottleneck = '';
+      let leftoverText = '';
+
+      if (state.mode === 'target') {
+        crafts = Math.max(1, Math.floor(Number(state.crafts) || 1));
+      } else {
+        const avCry = Math.max(0, Math.floor(Number(state.availCrystals) || 0));
+        const avOre = Math.max(0, Math.floor(Number(state.availOre) || 0));
+        const avMp = Math.max(0, Math.floor(Number(state.availMp) || 0));
+
+        const byCry = Math.floor(avCry / recipe.crystals);
+        const byOre = Math.floor(avOre / recipe.oreQty);
+        const byMp = avMp > 0 ? Math.floor(avMp / recipe.mp) : Infinity;
+
+        crafts = Math.min(byCry, byOre, byMp);
+        if (!Number.isFinite(crafts)) crafts = 0;
+
+        const limits = [];
+        if (crafts === byCry) limits.push(`Кристаллы (${recipe.grade})`);
+        if (crafts === byOre) limits.push(recipe.oreName);
+        if (avMp > 0 && crafts === byMp) limits.push('Мана (MP)');
+        bottleneck = limits.length ? `Ограничитель: ${limits.join(', ')}` : 'Готово к крафту';
+
+        const remCry = avCry - crafts * recipe.crystals;
+        const remOre = avOre - crafts * recipe.oreQty;
+        const remMp = avMp > 0 ? avMp - crafts * recipe.mp : null;
+        leftoverText = `Остаток: ${formatNum(remCry)} крист., ${formatNum(remOre)} руды` + (remMp !== null ? `, ${formatNum(remMp)} MP` : '');
+      }
+
+      const totalShots = crafts * recipe.yield;
+      const totalCrystals = crafts * recipe.crystals;
+      const totalOre = crafts * recipe.oreQty;
+      const totalMp = crafts * recipe.mp;
+
+      const econ = computeRecipeEconomics(recipe);
+      const totalCost = crafts * econ.costPerCraft;
+      const totalProfit = crafts * econ.profitPerCraft;
+      const maxMp = Math.max(100, Number(state.prices.maxMp) || 2000);
+      const mpCycles = totalMp / maxMp;
+
+      return {
+        recipe, crafts, totalShots, totalCrystals, totalOre, totalMp,
+        totalCost, totalProfit, mpCycles, bottleneck, leftoverText, econ
+      };
+    }
+
+    function renderAll() {
+      const batch = getActiveBatch();
+      const { recipe, econ } = batch;
+      const meta = GRADE_META[recipe.grade];
+      applyTheme(recipe);
+
+      document.querySelectorAll('.shot-type-btn').forEach(btn => {
+        const active = btn.dataset.type === state.type;
+        btn.classList.toggle('btn-3d-active', active);
+        btn.classList.toggle('bg-slate-700/95', active);
+      });
+      document.querySelectorAll('.grade-btn').forEach(btn => {
+        const active = btn.dataset.grade === state.grade;
+        btn.classList.toggle('btn-3d-active', active);
+        btn.classList.toggle('bg-slate-700/95', active);
+      });
+
+      const crest = document.getElementById('hero-crest');
+      crest.textContent = recipe.grade;
+      crest.className = `grade-crest w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-xl border border-white/25 bg-slate-900/85 ${meta.textClass}`;
+
+      document.getElementById('hud-grade-text').textContent = meta.name;
+      document.getElementById('hud-grade-text').className = `text-[11px] font-bold uppercase tracking-wider ${meta.textClass}`;
+      document.getElementById('hud-craft-lvl').textContent = `Create Item Lv. ${recipe.craftLvl} · ${recipe.charLvl}`;
+      document.getElementById('hud-recipe-title').textContent = recipe.name;
+      document.getElementById('wiki-recipe-link').href = recipe.url;
+
+      document.getElementById('recipe-yield-badge').textContent = `+${formatNum(recipe.yield)} шт.`;
+      document.getElementById('formula-crystals').textContent = `${recipe.crystals} × ${recipe.grade}`;
+      document.getElementById('formula-ore-label').textContent = recipe.oreName;
+      document.getElementById('formula-ore').textContent = `${recipe.oreQty} шт.`;
+      document.getElementById('formula-mp').textContent = `${recipe.mp} MP`;
+      document.getElementById('avail-ore-label').textContent = `Есть ${recipe.oreName}`;
+
+      document.getElementById('cost-per-1k').textContent = `${formatNum(econ.costPerShot * 1000)} аден`;
+      document.getElementById('breakeven-price').textContent = `${formatNum(econ.breakEven, 2)} аден / шт.`;
+      const ppcEl = document.getElementById('profit-per-craft');
+      ppcEl.textContent = `${econ.profitPerCraft >= 0 ? '+' : ''}${formatNum(econ.profitPerCraft)} аден`;
+      ppcEl.className = `font-bold ${econ.profitPerCraft >= 0 ? 'text-emerald-300' : 'text-rose-400'}`;
+
+      const isTarget = state.mode === 'target';
+      document.getElementById('panel-mode-target').classList.toggle('hidden', !isTarget);
+      document.getElementById('panel-mode-resources').classList.toggle('hidden', isTarget);
+
+      document.getElementById('tab-mode-target').className = isTarget
+        ? 'px-3.5 py-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow'
+        : 'px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+      document.getElementById('tab-mode-resources').className = !isTarget
+        ? 'px-3.5 py-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow'
+        : 'px-3.5 py-2 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+
+      if (!isTarget) {
+        document.getElementById('bottleneck-text').textContent = batch.bottleneck;
+        document.getElementById('leftover-text').textContent = batch.leftoverText;
+      } else {
+        const surplus = batch.totalShots - (Number(state.targetShots) || 0);
+        document.getElementById('target-surplus-hint').textContent = surplus > 0 ? `+${formatNum(surplus)} излишек` : 'ровно';
+      }
+
+      document.getElementById('kpi-shots').textContent = formatNum(batch.totalShots);
+      document.getElementById('kpi-crafts-sub').textContent = `${formatNum(batch.crafts)} крафтов`;
+      document.getElementById('kpi-cost-per-shot').textContent = `${formatNum(econ.costPerShot, 2)} a`;
+      document.getElementById('kpi-cost-per-craft').textContent = `${formatNum(econ.costPerCraft)} a / крафт`;
+      document.getElementById('kpi-total-cost').textContent = `${formatNum(batch.totalCost)} a`;
+      document.getElementById('kpi-mp-total').textContent = `${formatNum(batch.totalMp)} MP`;
+
+      const profitEl = document.getElementById('kpi-profit');
+      profitEl.textContent = `${batch.totalProfit >= 0 ? '+' : ''}${formatNum(batch.totalProfit)} a`;
+      profitEl.className = `text-base sm:text-lg font-extrabold mt-0.5 ${batch.totalProfit >= 0 ? 'text-emerald-300' : 'text-rose-400'}`;
+      document.getElementById('kpi-roi').textContent = `ROI: ${formatNum(econ.roi, 1)}%`;
+
+      document.getElementById('req-crystal-name').textContent = `Crystal (${recipe.grade}-Grade)`;
+      document.getElementById('req-crystal-qty').textContent = formatNum(batch.totalCrystals);
+      document.getElementById('req-crystal-cost').textContent = `${formatNum(batch.totalCrystals * econ.cryPrice)} аден`;
+
+      document.getElementById('req-ore-name').textContent = recipe.oreName;
+      document.getElementById('req-ore-qty').textContent = formatNum(batch.totalOre);
+      document.getElementById('req-ore-cost').textContent = `${formatNum(batch.totalOre * econ.orePrice)} аден`;
+
+      document.getElementById('req-mp-cycles').textContent = `${formatNum(batch.mpCycles, 1)}×`;
+      document.getElementById('req-mp-cost').textContent = `при ${formatNum(state.prices.maxMp)} MP`;
+
+      // Sell unit toggle & input
+      document.getElementById('sell-unit-1').className = state.sellUnit === 1
+        ? 'px-2 py-1 rounded-md font-bold bg-amber-500 text-slate-950'
+        : 'px-2 py-1 rounded-md font-bold text-slate-300 hover:text-white';
+      document.getElementById('sell-unit-1k').className = state.sellUnit === 1000
+        ? 'px-2 py-1 rounded-md font-bold bg-amber-500 text-slate-950'
+        : 'px-2 py-1 rounded-md font-bold text-slate-300 hover:text-white';
+      document.getElementById('label-sell-shot').textContent = state.sellUnit === 1 ? 'Продажа 1 соски' : 'Продажа 1 000 шт.';
+
+      const sellInput = document.getElementById('price-sell-shot');
+      if (document.activeElement !== sellInput) {
+        sellInput.value = state.sellUnit === 1 ? econ.sellPrice : Math.round(econ.sellPrice * 1000);
+      }
+
+      renderMatrix();
+      renderQueue();
+    }
+
+    function renderMatrix() {
+      const tbody = document.getElementById('matrix-body');
+      const current = getCurrentRecipe();
+      let rows = RECIPES
+        .filter(r => state.filterMatrix === 'all' || r.type === state.filterMatrix)
+        .map(r => ({ r, econ: computeRecipeEconomics(r) }));
+
+      if (state.sortKey) {
+        rows.sort((a, b) => {
+          const valA = state.sortKey === 'yield' || state.sortKey === 'mp' ? a.r[state.sortKey] : a.econ[state.sortKey];
+          const valB = state.sortKey === 'yield' || state.sortKey === 'mp' ? b.r[state.sortKey] : b.econ[state.sortKey];
+          return state.sortDir === 'asc' ? valA - valB : valB - valA;
+        });
+      }
+
+      tbody.innerHTML = rows.map(({ r, econ }) => {
+        const meta = GRADE_META[r.grade];
+        const isSelected = r.id === current.id;
+        const pClass = econ.profitPerCraft >= 0 ? 'text-emerald-300' : 'text-rose-400';
+        const pSign = econ.profitPerCraft >= 0 ? '+' : '';
+        return `
+          <tr data-recipe-id="${r.id}" class="cursor-pointer transition hover:bg-white/5 ${isSelected ? 'bg-amber-500/12' : ''}">
+            <td class="py-2.5 px-2 font-semibold flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${meta.color}"></span>
+              <span class="${isSelected ? 'text-amber-300' : 'text-slate-200'}">${r.name}</span>
+            </td>
+            <td class="py-2.5 px-2 text-right font-bold text-white">${formatNum(r.yield)}</td>
+            <td class="py-2.5 px-2 text-right text-slate-300">${r.crystals}×${r.grade} · ${r.oreQty} ${r.oreType === 'soul' ? 'Soul' : 'Spirit'}</td>
+            <td class="py-2.5 px-2 text-right text-sky-300">${r.mp}</td>
+            <td class="py-2.5 px-2 text-right font-bold text-amber-300">${formatNum(econ.costPerShot, 2)} a</td>
+            <td class="py-2.5 px-2 text-right font-bold ${pClass}">${pSign}${formatNum(econ.profitPerCraft)} a</td>
+            <td class="py-2.5 px-2 text-right ${pClass}">${formatNum(econ.roi, 1)}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getQueueAggregates() {
+      let totalShots = 0, totalCost = 0, totalProfit = 0, totalMp = 0;
+      let soulOre = 0, spiritOre = 0;
+      const cryTotals = { D: 0, C: 0, B: 0, A: 0, S: 0 };
+
+      state.queue.forEach(item => {
+        const r = RECIPES.find(x => x.id === item.recipeId);
+        if (!r) return;
+        const econ = computeRecipeEconomics(r);
+        totalShots += item.crafts * r.yield;
+        totalCost += item.crafts * econ.costPerCraft;
+        totalProfit += item.crafts * econ.profitPerCraft;
+        totalMp += item.crafts * r.mp;
+        cryTotals[r.grade] += item.crafts * r.crystals;
+        if (r.oreType === 'soul') soulOre += item.crafts * r.oreQty;
+        else spiritOre += item.crafts * r.oreQty;
+      });
+
+      return { totalShots, totalCost, totalProfit, totalMp, soulOre, spiritOre, cryTotals };
+    }
+
+    function renderQueue() {
+      const list = document.getElementById('queue-list');
+      if (state.queue.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-6 px-3 rounded-xl border border-dashed border-white/10 text-xs text-slate-400">
+            Список крафта пуст. Выберите рецепт и нажмите «+ В план крафта».
+          </div>
+        `;
+        document.getElementById('queue-total-shots').textContent = '0 сосок';
+        document.getElementById('queue-materials-summary').textContent = 'Добавьте партии для расчёта суммарных кристаллов и руды.';
+        document.getElementById('queue-finance-summary').textContent = '0a / +0a';
+        return;
+      }
+
+      list.innerHTML = state.queue.map((item, idx) => {
+        const r = RECIPES.find(x => x.id === item.recipeId);
+        if (!r) return '';
+        const meta = GRADE_META[r.grade];
+        const shots = item.crafts * r.yield;
+        return `
+          <div class="bg-slate-950/65 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-200 truncate flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${meta.color}"></span>
+                <span class="truncate">${r.name}</span>
+              </div>
+              <div class="text-[11px] text-slate-400">${formatNum(item.crafts)} крафтов → <strong class="text-white">${formatNum(shots)}</strong> шт.</div>
+            </div>
+            <button type="button" data-remove-idx="${idx}" class="remove-queue-btn px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold shrink-0">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      const agg = getQueueAggregates();
+      const cryParts = Object.entries(agg.cryTotals)
+        .filter(([, q]) => q > 0)
+        .map(([g, q]) => `<span class="inline-block mr-2"><strong>${formatNum(q)}</strong> Cry-${g}</span>`);
+      const oreParts = [];
+      if (agg.soulOre > 0) oreParts.push(`<strong>${formatNum(agg.soulOre)}</strong> Soul Ore`);
+      if (agg.spiritOre > 0) oreParts.push(`<strong>${formatNum(agg.spiritOre)}</strong> Spirit Ore`);
+
+      document.getElementById('queue-total-shots').textContent = `${formatNum(agg.totalShots)} сосок`;
+      document.getElementById('queue-materials-summary').innerHTML = `
+        <div>Кристаллы: ${cryParts.length ? cryParts.join('') : '—'}</div>
+        <div>Руда: ${oreParts.length ? oreParts.join(', ') : '—'} · MP: <strong>${formatNum(agg.totalMp)}</strong></div>
+      `;
+      const pSign = agg.totalProfit >= 0 ? '+' : '';
+      document.getElementById('queue-finance-summary').textContent = `${formatNum(agg.totalCost)}a / ${pSign}${formatNum(agg.totalProfit)}a`;
+    }
+
+    function syncPriceInputs() {
+      ['D', 'C', 'B', 'A', 'S'].forEach(g => {
+        document.getElementById(`price-cry-${g}`).value = state.prices.crystals[g];
+      });
+      document.getElementById('price-soul-ore').value = state.prices.soulOre;
+      document.getElementById('price-spirit-ore').value = state.prices.spiritOre;
+      document.getElementById('input-tax').value = state.prices.taxPct;
+      document.getElementById('input-max-mp').value = state.prices.maxMp;
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        });
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    }
+
+    function bindEvents() {
+      document.getElementById('shot-type-group').addEventListener('click', e => {
+        const btn = e.target.closest('.shot-type-btn');
+        if (!btn) return;
+        state.type = btn.dataset.type;
+        const r = getCurrentRecipe();
+        state.targetShots = state.crafts * r.yield;
+        document.getElementById('input-target-shots').value = state.targetShots;
+        renderAll();
+      });
+
+      document.getElementById('grade-group').addEventListener('click', e => {
+        const btn = e.target.closest('.grade-btn');
+        if (!btn) return;
+        state.grade = btn.dataset.grade;
+        const r = getCurrentRecipe();
+        state.targetShots = state.crafts * r.yield;
+        document.getElementById('input-target-shots').value = state.targetShots;
+        renderAll();
+      });
+
+      document.getElementById('tab-mode-target').addEventListener('click', () => {
+        state.mode = 'target';
+        renderAll();
+      });
+      document.getElementById('tab-mode-resources').addEventListener('click', () => {
+        state.mode = 'resources';
+        renderAll();
+      });
+
+      document.getElementById('sell-unit-1').addEventListener('click', () => {
+        state.sellUnit = 1;
+        renderAll();
+      });
+      document.getElementById('sell-unit-1k').addEventListener('click', () => {
+        state.sellUnit = 1000;
+        renderAll();
+      });
+
+      document.getElementById('input-crafts').addEventListener('input', e => {
+        const val = Math.max(1, Math.floor(Number(e.target.value) || 1));
+        state.crafts = val;
+        const r = getCurrentRecipe();
+        state.targetShots = val * r.yield;
+        document.getElementById('input-target-shots').value = state.targetShots;
+        renderAll();
+      });
+
+      document.getElementById('input-target-shots').addEventListener('input', e => {
+        const target = Math.max(1, Math.floor(Number(e.target.value) || 1));
+        state.targetShots = target;
+        const r = getCurrentRecipe();
+        state.crafts = Math.max(1, Math.ceil(target / r.yield));
+        document.getElementById('input-crafts').value = state.crafts;
+        renderAll();
+      });
+
+      document.querySelectorAll('.quick-craft').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.crafts);
+          state.crafts = val;
+          const r = getCurrentRecipe();
+          state.targetShots = val * r.yield;
+          document.getElementById('input-crafts').value = val;
+          document.getElementById('input-target-shots').value = state.targetShots;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.quick-shots').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.shots);
+          state.targetShots = target;
+          const r = getCurrentRecipe();
+          state.crafts = Math.max(1, Math.ceil(target / r.yield));
+          document.getElementById('input-target-shots').value = target;
+          document.getElementById('input-crafts').value = state.crafts;
+          renderAll();
+        });
+      });
+
+      ['avail-crystals', 'avail-ore', 'avail-mp'].forEach(id => {
+        document.getElementById(id).addEventListener('input', e => {
+          const v = Math.max(0, Number(e.target.value) || 0);
+          if (id === 'avail-crystals') state.availCrystals = v;
+          if (id === 'avail-ore') state.availOre = v;
+          if (id === 'avail-mp') state.availMp = v;
+          renderAll();
+        });
+      });
+
+      ['D', 'C', 'B', 'A', 'S'].forEach(g => {
+        document.getElementById(`price-cry-${g}`).addEventListener('input', e => {
+          state.prices.crystals[g] = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('price-soul-ore').addEventListener('input', e => {
+        state.prices.soulOre = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('price-spirit-ore').addEventListener('input', e => {
+        state.prices.spiritOre = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('price-sell-shot').addEventListener('input', e => {
+        const r = getCurrentRecipe();
+        const raw = Math.max(0, Number(e.target.value) || 0);
+        state.prices.sellPrices[r.id] = state.sellUnit === 1 ? raw : raw / 1000;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('input-tax').addEventListener('input', e => {
+        state.prices.taxPct = Math.min(50, Math.max(0, Number(e.target.value) || 0));
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('input-max-mp').addEventListener('input', e => {
+        state.prices.maxMp = Math.max(100, Number(e.target.value) || 100);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-reset-prices').addEventListener('click', () => {
+        state.prices = JSON.parse(JSON.stringify(DEFAULT_PRICES));
+        saveState();
+        syncPriceInputs();
+        renderAll();
+        showToast('Цены сброшены к значениям по умолчанию');
+      });
+
+      document.getElementById('btn-add-queue').addEventListener('click', () => {
+        const batch = getActiveBatch();
+        if (batch.crafts <= 0) {
+          showToast('Недостаточно ресурсов для крафта');
+          return;
+        }
+        const existing = state.queue.find(q => q.recipeId === batch.recipe.id);
+        if (existing) existing.crafts += batch.crafts;
+        else state.queue.push({ recipeId: batch.recipe.id, crafts: batch.crafts });
+        saveState();
+        renderQueue();
+        showToast(`Добавлено: ${batch.recipe.name} (×${formatNum(batch.crafts)})`);
+      });
+
+      document.getElementById('btn-clear-queue').addEventListener('click', () => {
+        state.queue = [];
+        saveState();
+        renderQueue();
+        showToast('План крафта очищен');
+      });
+
+      document.getElementById('btn-copy-queue').addEventListener('click', () => {
+        if (state.queue.length === 0) {
+          showToast('План крафта пуст');
+          return;
+        }
+        const agg = getQueueAggregates();
+        const lines = ['План крафта сосок (Lu4: Gamma):'];
+        state.queue.forEach(item => {
+          const r = RECIPES.find(x => x.id === item.recipeId);
+          if (r) lines.push(`- ${r.name}: ${formatNum(item.crafts)} крафтов (${formatNum(item.crafts * r.yield)} шт.)`);
+        });
+        lines.push('');
+        lines.push('Нужно закупить:');
+        Object.entries(agg.cryTotals).forEach(([g, q]) => {
+          if (q > 0) lines.push(`- Crystal (${g}): ${formatNum(q)}`);
+        });
+        if (agg.soulOre > 0) lines.push(`- Soul Ore: ${formatNum(agg.soulOre)}`);
+        if (agg.spiritOre > 0) lines.push(`- Spirit Ore: ${formatNum(agg.spiritOre)}`);
+        lines.push(`Итого затраты: ${formatNum(agg.totalCost)} аден | MP: ${formatNum(agg.totalMp)}`);
+
+        copyTextFallback(lines.join('\n')).then(() => {
+          showToast('Список покупок скопирован');
+        });
+      });
+
+      document.getElementById('queue-list').addEventListener('click', e => {
+        const btn = e.target.closest('.remove-queue-btn');
+        if (!btn) return;
+        const idx = Number(btn.dataset.removeIdx);
+        state.queue.splice(idx, 1);
+        saveState();
+        renderQueue();
+      });
+
+      document.getElementById('filter-matrix').addEventListener('change', e => {
+        state.filterMatrix = e.target.value;
+        renderMatrix();
+      });
+
+      document.querySelectorAll('.sort-th').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.sortKey = key;
+            state.sortDir = 'desc';
+          }
+          renderMatrix();
+        });
+      });
+
+      document.getElementById('matrix-body').addEventListener('click', e => {
+        const row = e.target.closest('tr[data-recipe-id]');
+        if (!row) return;
+        const r = RECIPES.find(x => x.id === row.dataset.recipeId);
+        if (!r) return;
+        state.type = r.type;
+        state.grade = r.grade;
+        state.targetShots = state.crafts * r.yield;
+        document.getElementById('input-target-shots').value = state.targetShots;
+        renderAll();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncPriceInputs();
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
